@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Your PeerHour member dashboard.">
+    <title>Member dashboard — PeerHour</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+    <script defer th:src="@{/js/browser-session.js}"></script>
+</head>
+<body class="dashboard-page">
+<header class="site-header">
+    <a class="brand" href="/" aria-label="PeerHour home"><span class="brand-mark">P</span> peerhour</a>
+    <button class="button button-dark button-small" type="button" data-peerhour-logout>Log out</button>
+</header>
+<main class="dashboard-main">
+    <section class="dashboard-card" aria-labelledby="dashboard-title">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Member dashboard</p>
+        <h1 id="dashboard-title">Welcome,<br><em th:text="${displayName}">Member</em></h1>
+        <p class="dashboard-email" th:text="${email}">member@example.com</p>
+        <p class="dashboard-copy">Your PeerHour account is ready. Skill exchange features will appear here as they are implemented.</p>
+        <p class="notice" role="status" aria-live="polite" data-session-message></p>
+        <a class="button button-quiet" href="/">Return to PeerHour <span aria-hidden="true">→</span></a>
+    </section>
+</main>
+<footer class="site-footer"><a class="brand brand-footer" href="/"><span class="brand-mark">P</span> peerhour</a><p>Share what you know. Learn what you love.</p><span>© PeerHour</span></footer>
+</body>
+</html>

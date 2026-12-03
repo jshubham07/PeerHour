@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Contact information for PeerHour.">
+    <title>Contact — PeerHour</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+    <script defer th:if="${authenticated}" th:src="@{/js/browser-session.js}"></script>
+</head>
+<body>
+<header th:replace="~{fragments/site-shell :: siteHeader}"></header>
+<main class="content-main">
+    <section class="content-heading">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Contact</p>
+        <h1>We’re still<br><em>setting up.</em></h1>
+        <p class="content-lead">A support contact channel has not been configured for this local PeerHour instance.</p>
+    </section>
+    <section class="prose-card">
+        <h2>Account help</h2>
+        <p>Do not send passwords, sign-in tokens, or verification codes to anyone. If you are maintaining this local project, check the application logs and local SMTP configuration for account-delivery issues.</p>
+    </section>
+</main>
+<footer th:replace="~{fragments/site-shell :: siteFooter}"></footer>
+</body>
+</html>

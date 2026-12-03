@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Create your PeerHour account and exchange skills using time credits.">
+    <title>Create an account — PeerHour</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+    <script defer th:src="@{/js/register.js}"></script>
+    <script defer th:if="${authenticated}" th:src="@{/js/browser-session.js}"></script>
+</head>
+<body>
+<header th:replace="~{fragments/site-shell :: siteHeader}"></header>
+<main class="auth-main register-main">
+    <section class="auth-card auth-card-wide" aria-labelledby="register-title">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Start learning together</p>
+        <h1 id="register-title">Create your<br><em>PeerHour account.</em></h1>
+        <p class="auth-intro">Join a community where time and knowledge are shared. Every new account starts as a regular user.</p>
+
+        <form id="register-form" class="auth-form" novalidate>
+            <label for="displayName">Full name</label>
+            <input id="displayName" name="displayName" type="text" autocomplete="name"
+                   minlength="2" maxlength="60" required aria-describedby="register-message">
+
+            <label for="register-email">Email address</label>
+            <input id="register-email" name="email" type="email" autocomplete="email" inputmode="email"
+                   maxlength="254" required aria-describedby="register-message">
+
+            <label for="register-password">Password</label>
+            <div class="password-field">
+                <input id="register-password" name="password" type="password" autocomplete="new-password"
+                       minlength="12" maxlength="128" required aria-describedby="password-help register-message">
+                <button class="password-toggle" type="button" data-password-toggle="register-password"
+                        aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+            <small id="password-help" class="field-help">Use at least 12 characters.</small>
+
+            <label for="confirm-password">Confirm password</label>
+            <div class="password-field">
+                <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password"
+                       minlength="12" maxlength="128" required aria-describedby="register-message">
+                <button class="password-toggle" type="button" data-password-toggle="confirm-password"
+                        aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+
+            <label class="checkbox-field" for="termsAccepted">
+                <input id="termsAccepted" name="termsAccepted" type="checkbox" required>
+                <span>I agree to PeerHour&apos;s account terms: exchanges use time credits, not money, and email verification is required.</span>
+            </label>
+
+            <p id="register-message" class="notice" role="alert" aria-live="assertive" tabindex="-1"></p>
+            <button id="register-submit" class="button button-red auth-submit" type="submit">Create account</button>
+        </form>
+
+        <div class="auth-divider" th:if="${googleOAuthEnabled}"><span>or</span></div>
+        <a class="button button-google auth-google" th:if="${googleOAuthEnabled}" href="/oauth2/authorization/google">Continue with Google</a>
+
+        <section id="verification-panel" class="verification-panel" aria-labelledby="verification-title" hidden>
+            <p id="registration-success" class="notice notice-success" role="status" aria-live="polite"></p>
+            <h2 id="verification-title">Verify your email</h2>
+            <p class="auth-intro">Enter the six-digit code sent to <strong id="verification-email-label"></strong>. Verification is required before you can log in.</p>
+            <form id="verification-form" class="auth-form" novalidate>
+                <input id="verification-email" name="email" type="hidden">
+                <label for="verification-code">Verification code</label>
+                <input id="verification-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+                       pattern="[0-9]{6}" minlength="6" maxlength="6" required aria-describedby="verification-message">
+                <p id="verification-message" class="notice" role="alert" aria-live="assertive" tabindex="-1"></p>
+                <button id="verification-submit" class="button button-red auth-submit" type="submit">Verify email</button>
+            </form>
+            <button id="resend-verification" class="button button-quiet resend-button" type="button">Send a new code</button>
+            <p id="resend-message" class="notice" role="status" aria-live="polite"></p>
+            <div id="verified-actions" class="verified-actions" hidden>
+                <a id="login-link" class="button button-dark" href="/login">Continue to log in <span aria-hidden="true">↗</span></a>
+            </div>
+        </section>
+
+        <p class="auth-switch">Already have an account? <a href="/login">Log in</a>.</p>
+        <a class="auth-home-link" href="/">Return to PeerHour</a>
+    </section>
+</main>
+<footer th:replace="~{fragments/site-shell :: siteFooter}"></footer>
+</body>
+</html>

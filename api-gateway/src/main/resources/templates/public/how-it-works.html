@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Learn how PeerHour's time-credit skill exchange is designed to work.">
+    <title>How it works — PeerHour</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+    <script defer th:if="${authenticated}" th:src="@{/js/browser-session.js}"></script>
+</head>
+<body>
+<header th:replace="~{fragments/site-shell :: siteHeader}"></header>
+<main class="content-main">
+    <section class="content-heading">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> The idea</p>
+        <h1>Time is the<br><em>common currency.</em></h1>
+        <p class="content-lead">PeerHour is designed around a simple exchange: share a skill for an hour, earn one time credit, and use a credit to learn from someone else.</p>
+    </section>
+    <section class="steps-grid" aria-label="PeerHour exchange steps">
+        <article class="info-card"><span class="principle-number">01</span><h2>Share what you know</h2><p>Members can offer a skill they are ready to teach. Money and paid bookings are not part of PeerHour.</p></article>
+        <article class="info-card"><span class="principle-number">02</span><h2>Agree on a session</h2><p>Both people agree on a time and the session details before an exchange is accepted.</p></article>
+        <article class="info-card"><span class="principle-number">03</span><h2>Confirm the exchange</h2><p>When a completed hour is confirmed by both participants, one credit is earned by the teacher and used by the learner.</p></article>
+    </section>
+    <p class="notice notice-info" role="status">Skill listings and booking workflows are still being built; no exchanges can be booked in this version.</p>
+    <p class="content-back"><a class="button button-quiet" href="/skills">Explore skills <span aria-hidden="true">→</span></a></p>
+</main>
+<footer th:replace="~{fragments/site-shell :: siteFooter}"></footer>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Page not found — PeerHour</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="/" aria-label="PeerHour home"><span class="brand-mark">P</span> peerhour</a>
+    <a class="text-link" href="/skills">Explore skills</a>
+</header>
+<main class="content-main">
+    <section class="empty-state">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> 404</p>
+        <h1>That page<br><em>isn’t here.</em></h1>
+        <p th:text="${message}">That public page does not exist or is not available yet.</p>
+        <a class="button button-quiet" href="/">Return home <span aria-hidden="true">→</span></a>
+    </section>
+</main>
+<footer class="site-footer"><a class="brand brand-footer" href="/"><span class="brand-mark">P</span> peerhour</a><span>© PeerHour</span></footer>
+</body>
+</html>

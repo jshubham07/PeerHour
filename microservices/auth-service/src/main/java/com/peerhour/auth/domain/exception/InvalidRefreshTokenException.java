@@ -1,0 +1,8 @@
+package com.peerhour.auth.domain.exception;
+
+public class InvalidRefreshTokenException extends RuntimeException {
+
+    public InvalidRefreshTokenException() {
+        super("The refresh token is invalid or expired. Please sign in again.");
+    }
+}

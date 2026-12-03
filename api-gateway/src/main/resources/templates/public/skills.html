@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explore skills shared by the PeerHour community.">
+    <title>Explore skills — PeerHour</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+    <script defer th:if="${authenticated}" th:src="@{/js/browser-session.js}"></script>
+</head>
+<body>
+<header th:replace="~{fragments/site-shell :: siteHeader}"></header>
+<main class="content-main">
+    <section class="content-heading">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Marketplace</p>
+        <h1>Explore<br><em>what we share.</em></h1>
+        <p class="content-lead">Find a skill you would like to learn or a subject you can teach.</p>
+    </section>
+    <section class="empty-state" aria-labelledby="skills-empty-title">
+        <span class="empty-mark" aria-hidden="true">✳</span>
+        <h2 id="skills-empty-title">Listings are not available yet</h2>
+        <p>The public skill marketplace is still being implemented. There are no listings to show or book in this version.</p>
+        <a class="button button-quiet" href="/how-it-works">Learn how exchanges are designed <span aria-hidden="true">→</span></a>
+    </section>
+</main>
+<footer th:replace="~{fragments/site-shell :: siteFooter}"></footer>
+</body>
+</html>

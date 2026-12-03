@@ -1,0 +1,2 @@
+target/**
+!target/auth-service-0.1.0-SNAPSHOT.jar

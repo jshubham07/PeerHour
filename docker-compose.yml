@@ -1,0 +1,376 @@
+name: peerhour
+
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - peerhour
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 180s
+
+  mongo-replica-init:
+    image: mongo:8.0
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - peerhour
+    restart: "no"
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - >-
+        mongosh --host mongo:27017 --quiet --eval
+        'try { rs.status().ok; }
+        catch (error) { rs.initiate({_id:"rs0",members:[{_id:0,host:"mongo:27017"}]}); }'
+
+  discovery-server:
+    build:
+      context: ./discovery-server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    networks:
+      - peerhour
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8761/actuator/health/readiness"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 300s
+
+  auth-service-1:
+    <<: &spring-service
+      restart: unless-stopped
+      depends_on:
+        discovery-server:
+          condition: service_healthy
+        mongo-replica-init:
+          condition: service_completed_successfully
+      networks:
+        - peerhour
+      mem_limit: 320m
+      environment: &spring-environment
+        EUREKA_URL: http://discovery-server:8761/eureka/
+        JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m -XX:+UseContainerSupport
+    build:
+      context: ./microservices/auth-service
+      dockerfile: Dockerfile
+    environment:
+      <<: *spring-environment
+      INSTANCE_ID: auth-service-1
+      AUTH_MONGODB_URI: ${AUTH_MONGODB_URI:-mongodb://mongo:27017/peerhour_auth?replicaSet=rs0}
+      GOOGLE_OAUTH_ENABLED: ${GOOGLE_OAUTH_ENABLED:-false}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8080/login/oauth2/code/google}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-true}
+      MAIL_FROM: ${MAIL_FROM:-}
+      OTP_HASH_PEPPER_PATH: /run/secrets/peerhour/otp-hash-pepper.txt
+      ADMIN_BOOTSTRAP_TOKEN: ${ADMIN_BOOTSTRAP_TOKEN:-}
+      JWT_ISSUER: ${JWT_ISSUER:-peerhour}
+      JWT_PRIVATE_KEY_PATH: /run/secrets/peerhour/jwt-private.pem
+      JWT_PUBLIC_KEY_PATH: /run/secrets/peerhour/jwt-public.pem
+      COOKIE_SECURE: "false"
+    volumes:
+      - ./.local-secrets/jwt-private.pem:/run/secrets/peerhour/jwt-private.pem:ro
+      - ./.local-secrets/jwt-public.pem:/run/secrets/peerhour/jwt-public.pem:ro
+      - ./.local-secrets/otp-hash-pepper.txt:/run/secrets/peerhour/otp-hash-pepper.txt:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
+  auth-service-2:
+    <<: *spring-service
+    build:
+      context: ./microservices/auth-service
+      dockerfile: Dockerfile
+    environment:
+      <<: *spring-environment
+      INSTANCE_ID: auth-service-2
+      AUTH_MONGODB_URI: ${AUTH_MONGODB_URI:-mongodb://mongo:27017/peerhour_auth?replicaSet=rs0}
+      GOOGLE_OAUTH_ENABLED: ${GOOGLE_OAUTH_ENABLED:-false}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8080/login/oauth2/code/google}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-true}
+      MAIL_FROM: ${MAIL_FROM:-}
+      OTP_HASH_PEPPER_PATH: /run/secrets/peerhour/otp-hash-pepper.txt
+      ADMIN_BOOTSTRAP_TOKEN: ${ADMIN_BOOTSTRAP_TOKEN:-}
+      JWT_ISSUER: ${JWT_ISSUER:-peerhour}
+      JWT_PRIVATE_KEY_PATH: /run/secrets/peerhour/jwt-private.pem
+      JWT_PUBLIC_KEY_PATH: /run/secrets/peerhour/jwt-public.pem
+      COOKIE_SECURE: "false"
+    volumes:
+      - ./.local-secrets/jwt-private.pem:/run/secrets/peerhour/jwt-private.pem:ro
+      - ./.local-secrets/jwt-public.pem:/run/secrets/peerhour/jwt-public.pem:ro
+      - ./.local-secrets/otp-hash-pepper.txt:/run/secrets/peerhour/otp-hash-pepper.txt:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
+  marketplace-service-1:
+    <<: *spring-service
+    build:
+      context: ./microservices/marketplace-service
+      dockerfile: Dockerfile
+    environment:
+      <<: *spring-environment
+      INSTANCE_ID: marketplace-service-1
+      MARKETPLACE_MONGODB_URI: ${MARKETPLACE_MONGODB_URI:-mongodb://mongo:27017/peerhour_marketplace?replicaSet=rs0}
+      JWT_ISSUER: ${JWT_ISSUER:-peerhour}
+      JWT_PUBLIC_KEY_PATH: /run/secrets/peerhour/jwt-public.pem
+    volumes:
+      - ./.local-secrets/jwt-public.pem:/run/secrets/peerhour/jwt-public.pem:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
+  marketplace-service-2:
+    <<: *spring-service
+    build:
+      context: ./microservices/marketplace-service
+      dockerfile: Dockerfile
+    environment:
+      <<: *spring-environment
+      INSTANCE_ID: marketplace-service-2
+      MARKETPLACE_MONGODB_URI: ${MARKETPLACE_MONGODB_URI:-mongodb://mongo:27017/peerhour_marketplace?replicaSet=rs0}
+      JWT_ISSUER: ${JWT_ISSUER:-peerhour}
+      JWT_PUBLIC_KEY_PATH: /run/secrets/peerhour/jwt-public.pem
+    volumes:
+      - ./.local-secrets/jwt-public.pem:/run/secrets/peerhour/jwt-public.pem:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
+  exchange-service-1:
+    <<: *spring-service
+    build:
+      context: ./microservices/exchange-service
+      dockerfile: Dockerfile
+    environment:
+      <<: *spring-environment
+      INSTANCE_ID: exchange-service-1
+      EXCHANGE_MONGODB_URI: ${EXCHANGE_MONGODB_URI:-mongodb://mongo:27017/peerhour_exchange?replicaSet=rs0}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      CREDIT_MINIMUM_BALANCE: ${CREDIT_MINIMUM_BALANCE:--7}
+      BOOKING_MIN_DURATION_MINUTES: ${BOOKING_MIN_DURATION_MINUTES:-30}
+      BOOKING_MAX_DURATION_MINUTES: ${BOOKING_MAX_DURATION_MINUTES:-180}
+      ZOOM_JOIN_BEFORE_MINUTES: ${ZOOM_JOIN_BEFORE_MINUTES:-15}
+      ZOOM_JOIN_AFTER_MINUTES: ${ZOOM_JOIN_AFTER_MINUTES:-60}
+      CHAT_POLL_INTERVAL_MILLIS: ${CHAT_POLL_INTERVAL_MILLIS:-5000}
+      CHAT_MAX_MESSAGE_LENGTH: ${CHAT_MAX_MESSAGE_LENGTH:-2000}
+      CHAT_MAX_MESSAGES_PER_MINUTE: ${CHAT_MAX_MESSAGES_PER_MINUTE:-20}
+      JWT_ISSUER: ${JWT_ISSUER:-peerhour}
+      JWT_PUBLIC_KEY_PATH: /run/secrets/peerhour/jwt-public.pem
+    volumes:
+      - ./.local-secrets/jwt-public.pem:/run/secrets/peerhour/jwt-public.pem:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
+  exchange-service-2:
+    <<: *spring-service
+    build:
+      context: ./microservices/exchange-service
+      dockerfile: Dockerfile
+    environment:
+      <<: *spring-environment
+      INSTANCE_ID: exchange-service-2
+      EXCHANGE_MONGODB_URI: ${EXCHANGE_MONGODB_URI:-mongodb://mongo:27017/peerhour_exchange?replicaSet=rs0}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      CREDIT_MINIMUM_BALANCE: ${CREDIT_MINIMUM_BALANCE:--7}
+      BOOKING_MIN_DURATION_MINUTES: ${BOOKING_MIN_DURATION_MINUTES:-30}
+      BOOKING_MAX_DURATION_MINUTES: ${BOOKING_MAX_DURATION_MINUTES:-180}
+      ZOOM_JOIN_BEFORE_MINUTES: ${ZOOM_JOIN_BEFORE_MINUTES:-15}
+      ZOOM_JOIN_AFTER_MINUTES: ${ZOOM_JOIN_AFTER_MINUTES:-60}
+      CHAT_POLL_INTERVAL_MILLIS: ${CHAT_POLL_INTERVAL_MILLIS:-5000}
+      CHAT_MAX_MESSAGE_LENGTH: ${CHAT_MAX_MESSAGE_LENGTH:-2000}
+      CHAT_MAX_MESSAGES_PER_MINUTE: ${CHAT_MAX_MESSAGES_PER_MINUTE:-20}
+      JWT_ISSUER: ${JWT_ISSUER:-peerhour}
+      JWT_PUBLIC_KEY_PATH: /run/secrets/peerhour/jwt-public.pem
+    volumes:
+      - ./.local-secrets/jwt-public.pem:/run/secrets/peerhour/jwt-public.pem:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
+  ai-assistant-service-1:
+    <<: *spring-service
+    build:
+      context: ./microservices/ai-assistant-service
+      dockerfile: Dockerfile
+    environment:
+      <<: *spring-environment
+      INSTANCE_ID: ai-assistant-service-1
+      AI_MONGODB_URI: ${AI_MONGODB_URI:-mongodb://mongo:27017/peerhour_assistant?replicaSet=rs0}
+      GEMINI_ENABLED: ${GEMINI_ENABLED:-false}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      SPRING_AI_MODEL_CHAT: ${SPRING_AI_MODEL_CHAT:-none}
+      SPRING_AI_MODEL_EMBEDDING_TEXT: ${SPRING_AI_MODEL_EMBEDDING_TEXT:-none}
+      JWT_ISSUER: ${JWT_ISSUER:-peerhour}
+      JWT_PUBLIC_KEY_PATH: /run/secrets/peerhour/jwt-public.pem
+    volumes:
+      - ./.local-secrets/jwt-public.pem:/run/secrets/peerhour/jwt-public.pem:ro
+    mem_limit: 448m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
+  ai-assistant-service-2:
+    <<: *spring-service
+    build:
+      context: ./microservices/ai-assistant-service
+      dockerfile: Dockerfile
+    environment:
+      <<: *spring-environment
+      INSTANCE_ID: ai-assistant-service-2
+      AI_MONGODB_URI: ${AI_MONGODB_URI:-mongodb://mongo:27017/peerhour_assistant?replicaSet=rs0}
+      GEMINI_ENABLED: ${GEMINI_ENABLED:-false}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      SPRING_AI_MODEL_CHAT: ${SPRING_AI_MODEL_CHAT:-none}
+      SPRING_AI_MODEL_EMBEDDING_TEXT: ${SPRING_AI_MODEL_EMBEDDING_TEXT:-none}
+      JWT_ISSUER: ${JWT_ISSUER:-peerhour}
+      JWT_PUBLIC_KEY_PATH: /run/secrets/peerhour/jwt-public.pem
+    volumes:
+      - ./.local-secrets/jwt-public.pem:/run/secrets/peerhour/jwt-public.pem:ro
+    mem_limit: 448m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
+  api-gateway-1:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - peerhour
+    mem_limit: 384m
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      INSTANCE_ID: api-gateway-1
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx320m -XX:+UseContainerSupport
+      JWT_ISSUER: ${JWT_ISSUER:-peerhour}
+      JWT_PUBLIC_KEY_PATH: /run/secrets/peerhour/jwt-public.pem
+      COOKIE_SECURE: "false"
+      GOOGLE_OAUTH_ENABLED: ${GOOGLE_OAUTH_ENABLED:-false}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET_CONFIGURED: ${GOOGLE_CLIENT_SECRET:+true}
+    volumes:
+      - ./.local-secrets/jwt-public.pem:/run/secrets/peerhour/jwt-public.pem:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
+  api-gateway-2:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+    networks:
+      - peerhour
+    mem_limit: 384m
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      INSTANCE_ID: api-gateway-2
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx320m -XX:+UseContainerSupport
+      JWT_ISSUER: ${JWT_ISSUER:-peerhour}
+      JWT_PUBLIC_KEY_PATH: /run/secrets/peerhour/jwt-public.pem
+      COOKIE_SECURE: "false"
+      GOOGLE_OAUTH_ENABLED: ${GOOGLE_OAUTH_ENABLED:-false}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET_CONFIGURED: ${GOOGLE_CLIENT_SECRET:+true}
+    volumes:
+      - ./.local-secrets/jwt-public.pem:/run/secrets/peerhour/jwt-public.pem:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
+  nginx:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    depends_on:
+      api-gateway-1:
+        condition: service_healthy
+      api-gateway-2:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - peerhour
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+networks:
+  peerhour:
+    driver: bridge
+
+volumes:
+  mongo-data:

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Share what you know and learn what you love with PeerHour.">
+    <title>PeerHour — Share What You Know. Learn What You Love.</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+    <script defer th:if="${authenticated}" th:src="@{/js/browser-session.js}"></script>
+</head>
+<body>
+<header th:replace="~{fragments/site-shell :: siteHeader}"></header>
+<main>
+    <section class="hero">
+        <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-dot"></span> A little knowledge goes a long way</p>
+            <h1>Good things<br>are <em>learned</em> together.</h1>
+            <p class="hero-intro">Trade an hour of what you know for an hour of something you’ve always wanted to learn. No money. Just people helping people.</p>
+            <div class="hero-actions">
+                <a class="button button-red" href="/skills">Explore skills <span aria-hidden="true">↗</span></a>
+                <a class="button button-quiet" href="/how-it-works">See how it works <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="hero-note"><span class="note-line"></span><span>One hour shared. One credit earned.</span></div>
+        </div>
+        <div class="hero-art" aria-label="Illustration of two people sharing ideas">
+            <div class="art-orbit orbit-one"></div>
+            <div class="art-orbit orbit-two"></div>
+            <div class="art-sun"></div>
+            <div class="art-card art-card-left"><span class="art-icon">✳</span><span>your knowledge</span></div>
+            <div class="art-card art-card-right"><span class="art-icon art-icon-red">✦</span><span>their next idea</span></div>
+            <div class="art-person person-one"><span class="person-head"></span><span class="person-body"></span></div>
+            <div class="art-person person-two"><span class="person-head"></span><span class="person-body"></span></div>
+            <div class="art-center"><span>1</span><small>hour</small></div>
+            <span class="spark spark-one">✳</span><span class="spark spark-two">✦</span>
+            <p class="art-caption">A community built on<br>what we can teach each other.</p>
+        </div>
+    </section>
+    <section class="principle-strip" aria-label="How PeerHour works">
+        <div><span class="principle-number">01</span><p>Offer what<br><strong>you know</strong></p></div>
+        <span class="principle-arrow" aria-hidden="true">→</span>
+        <div><span class="principle-number">02</span><p>Earn time<br><strong>credits</strong></p></div>
+        <span class="principle-arrow" aria-hidden="true">→</span>
+        <div><span class="principle-number">03</span><p>Learn what<br><strong>you love</strong></p></div>
+        <p class="principle-aside">Knowledge moves<br>when we do.</p>
+    </section>
+    <section class="closing-cta">
+        <div><p class="eyebrow">Your next skill is closer than you think</p><h2>Make time for<br><em>something new.</em></h2></div>
+        <a class="button button-light" href="/how-it-works">How time credits work <span aria-hidden="true">↗</span></a>
+    </section>
+</main>
+<footer th:replace="~{fragments/site-shell :: siteFooter}"></footer>
+</body>
+</html>

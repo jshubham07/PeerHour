@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="site-header" th:fragment="siteHeader">
+    <a class="brand" href="/" aria-label="PeerHour home"><span class="brand-mark">P</span> peerhour</a>
+    <nav class="main-nav" aria-label="Main navigation">
+        <a href="/how-it-works">How it works</a>
+        <a href="/skills">Explore skills</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+    </nav>
+    <div class="header-actions">
+        <a class="text-link" th:if="${!authenticated}" href="/login">Log in</a>
+        <a class="button button-red button-small" th:if="${!authenticated}" href="/register">Create account</a>
+        <a class="text-link" th:if="${authenticated}" th:href="${dashboardPath}">Dashboard</a>
+        <button class="button button-dark button-small" type="button" th:if="${authenticated}" data-peerhour-logout>Log out</button>
+    </div>
+    <details class="mobile-menu">
+        <summary aria-label="Open navigation menu">Menu</summary>
+        <nav class="mobile-menu-panel" aria-label="Mobile navigation">
+            <a href="/">Home</a>
+            <a href="/how-it-works">How it works</a>
+            <a href="/skills">Explore skills</a>
+            <a href="/about">About</a>
+            <a href="/contact">Contact</a>
+            <a th:if="${!authenticated}" href="/login">Log in</a>
+            <a th:if="${!authenticated}" href="/register">Create account</a>
+            <a th:if="${authenticated}" th:href="${dashboardPath}">Dashboard</a>
+            <button th:if="${authenticated}" type="button" data-peerhour-logout>Log out</button>
+        </nav>
+    </details>
+    <p class="notice header-session-message" th:if="${authenticated}" role="status" aria-live="polite" data-session-message></p>
+</header>
+
+<footer class="site-footer" th:fragment="siteFooter">
+    <a class="brand brand-footer" href="/"><span class="brand-mark">P</span> peerhour</a>
+    <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="/how-it-works">How it works</a>
+        <a href="/skills">Explore skills</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+    </nav>
+    <p>Share what you know. Learn what you love.</p>
+    <span>© PeerHour</span>
+</footer>
+</body>
+</html>

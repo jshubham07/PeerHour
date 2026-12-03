@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="About PeerHour, a community skill exchange using time credits.">
+    <title>About — PeerHour</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+    <script defer th:if="${authenticated}" th:src="@{/js/browser-session.js}"></script>
+</head>
+<body>
+<header th:replace="~{fragments/site-shell :: siteHeader}"></header>
+<main class="content-main">
+    <section class="content-heading">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> About PeerHour</p>
+        <h1>Knowledge grows<br><em>when it moves.</em></h1>
+        <p class="content-lead">PeerHour is a community skill exchange built on time credits. Members can teach and learn without money changing hands.</p>
+    </section>
+    <section class="prose-card">
+        <h2>One hour, one credit</h2>
+        <p>A completed teaching hour is designed to earn one credit. A completed learning hour uses one credit. Members can both teach and learn.</p>
+        <p>The local application is under active development. The public marketplace, account registration email delivery, booking, and credit workflows are not available yet.</p>
+    </section>
+</main>
+<footer th:replace="~{fragments/site-shell :: siteFooter}"></footer>
+</body>
+</html>
